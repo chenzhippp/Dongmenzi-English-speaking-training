@@ -1,0 +1,32 @@
+{
+  "name": "東門子英语角 · 英语口语陪练",
+  "short_name": "東門子英语角",
+  "description": "東門子英语角 —— 跟 czp0070 练英语口语：AI 实时对话、即时批改、更地道说法。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f0e0d",
+  "theme_color": "#0f0e0d",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

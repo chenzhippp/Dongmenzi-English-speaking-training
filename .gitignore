@@ -1,0 +1,15 @@
+# 含 API Key，切勿提交
+llm_config.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+
+# 临时/系统文件
+_check_tmp.js
+.DS_Store
+Thumbs.db
+*.log
