@@ -979,6 +979,7 @@ function startListening(){
     setHint('正在听… 说完点一下麦克风停止，确认文字后点右侧「发送」', 'live');
   };
   r.onresult = (ev)=>{
+    if(discardRecog) return;  /* 已经点过「发送」：浏览器随后送来的识别结果一律丢掉，不能再写回输入框 */
     let interim = '';
     for(let i = ev.resultIndex; i < ev.results.length; i++){
       const res = ev.results[i];
