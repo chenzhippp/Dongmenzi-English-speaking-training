@@ -260,8 +260,8 @@ class Handler(SimpleHTTPRequestHandler):
     def _is_hidden_path(path):
         """静态文件白名单：只对外提供页面和静态资源。
 
-        源码/脚本/文档/配置（如 server.py、生成解锁码.py、README.md、llm_config.json）、
-        以点开头的文件以及目录列表一律 403，防止别人从网页直接下载解锁码算法或密钥。
+        源码/脚本/文档/配置（如 server.py、README.md、llm_config.json）、
+        以点开头的文件以及目录列表一律 403，防止别人从网页直接下载源码或密钥。
         """
         p = unquote((path or "").split("?")[0]).split("#")[0]
         if "\x00" in p or "\\" in p:

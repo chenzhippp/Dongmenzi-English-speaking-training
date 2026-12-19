@@ -26,17 +26,6 @@ def main():
 
     single = html.replace("./assets/czp.jpg", uri)
 
-    # 付款码同样内嵌（单文件版也能显示解锁弹窗里的二维码）
-    if "./assets/pay-qr.jpg" in single:
-        pay = Image.open("assets/pay-qr.jpg").convert("RGB")
-        pw = 520
-        if pay.size[0] > pw:
-            pay = pay.resize((pw, round(pay.size[1] * pw / pay.size[0])), Image.LANCZOS)
-        pb = io.BytesIO()
-        pay.save(pb, "JPEG", quality=86, optimize=True)
-        puri = "data:image/jpeg;base64," + base64.b64encode(pb.getvalue()).decode("ascii")
-        single = single.replace("./assets/pay-qr.jpg", puri)
-
     # 若页面引用了顶部画报 jazz.jpg，同样内嵌（当前已取消画报，可缺省）
     if "./assets/jazz.jpg" in single:
         jazz = Image.open("assets/jazz.jpg").convert("RGB")

@@ -22,7 +22,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Python 语法检查
-        run: python -m py_compile server.py main.py build_single.py 生成解锁码.py
+        run: python -m py_compile server.py main.py build_single.py
 
       - name: 前端脚本语法检查
         run: |
@@ -58,12 +58,12 @@ jobs:
 
           with urllib.request.urlopen(base + "/", timeout=5) as r:
               html = r.read().decode("utf-8", "ignore")
-          assert r.status == 200 and "paywall" in html and 'id="gate"' not in html, "index page check failed"
+          assert r.status == 200 and "paywall" not in html and "pay-qr" not in html and "usageExpired" not in html and 'id="gate"' not in html, "index page check failed"
           assert "dongmenzi-english" in html
 
           for secret in ("/llm_config.json", "/.llm_config.json", "/llm_config.example.json",
                          "/server.py", "/main.py", "/render.yaml", "/README.md",
-                         "/生成解锁码.py", "/assets/", "/.github/workflows/ci.yml"):
+                         "/assets/", "/.github/workflows/ci.yml", "/assets/pay-qr.jpg"):
               try:
                   urllib.request.urlopen(base + urllib.parse.quote(secret, safe="/._-"), timeout=5)
                   print("unexpected 200:", secret); sys.exit(1)

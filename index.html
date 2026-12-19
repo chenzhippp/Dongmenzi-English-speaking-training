@@ -316,61 +316,6 @@
   }
   .idcard-close:active{background:rgba(255,255,255,.14);color:var(--text)}
 
-  /* ---------- 使用时长 / 付费解锁 ---------- */
-  .usage-line{
-    margin:0 4px 8px;padding:9px 12px;border-radius:11px;border:1px solid var(--gold-line);
-    background:rgba(226,171,95,.07);color:#efd9b4;font-size:12.5px;letter-spacing:.02em;line-height:1.5;
-  }
-  .paywall{
-    position:fixed;inset:0;z-index:160;display:flex;align-items:center;justify-content:center;padding:20px 16px;
-    background:rgba(8,7,6,.82);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
-    overflow-y:auto;-webkit-overflow-scrolling:touch;
-  }
-  .paywall[hidden]{display:none}
-  .paywall-card{
-    width:100%;max-width:360px;margin:auto;padding:24px 20px 20px;text-align:center;
-    background:linear-gradient(180deg,#221e19,#15120f);border:1px solid var(--gold-line);border-radius:22px;
-    box-shadow:0 26px 60px -18px rgba(0,0,0,.9);
-  }
-  .paywall-badge{
-    display:inline-block;padding:4px 12px;border-radius:999px;border:1px solid var(--gold-line);
-    background:var(--gold-soft);color:var(--gold);font-size:11.5px;letter-spacing:.12em;
-  }
-  .paywall-title{font-family:var(--serif);font-size:21px;font-weight:600;letter-spacing:.06em;color:#f8f1e5;margin:13px 0 6px}
-  .paywall-sub{font-size:13px;color:var(--muted);line-height:1.7}
-  .paywall-sub b{color:var(--gold);font-weight:700}
-  .paywall-qr{
-    display:block;width:210px;max-width:72vw;height:auto;margin:14px auto 10px;border-radius:16px;
-    background:#fff;padding:8px;box-shadow:0 12px 30px -12px rgba(0,0,0,.85),0 0 0 1px var(--gold-line);
-  }
-  .paywall-price{display:inline-flex;align-items:baseline;gap:5px;color:#f8e7c8;font-weight:700;font-size:14px;letter-spacing:.03em}
-  .paywall-price b{font-size:23px;color:var(--gold);font-family:var(--serif)}
-  .paywall-steps{
-    margin:12px 0 0;padding:11px 12px;border-radius:12px;background:rgba(255,255,255,.035);
-    border:1px solid var(--line);text-align:left;font-size:12.5px;color:#d8d0c4;line-height:1.85;
-  }
-  .paywall-steps b{color:#f3e3c6}
-  .paywall-wx{
-    display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:7px 14px;border-radius:999px;
-    border:1px solid var(--gold-line);background:rgba(226,171,95,.08);color:var(--gold);font-size:13px;
-  }
-  .paywall-wx:active{background:rgba(226,171,95,.2)}
-  .paywall-unlock{margin-top:13px;display:flex;flex-direction:column;gap:7px}
-  .paywall-input{
-    width:100%;height:46px;border-radius:12px;border:1px solid var(--line-strong);background:rgba(255,255,255,.045);
-    color:var(--text);font-size:16px;text-align:center;letter-spacing:.1em;padding:0 12px;outline:0;font-family:inherit;
-  }
-  .paywall-input:focus{border-color:var(--gold-line);background:rgba(226,171,95,.06)}
-  .paywall-input::placeholder{color:var(--faint);letter-spacing:.03em;font-size:13.5px}
-  .paywall-btn{
-    width:100%;height:48px;border-radius:12px;border:0;
-    background:linear-gradient(135deg,#e6b062,#c98f43);color:#1b140a;font-size:15px;font-weight:700;letter-spacing:.06em;
-  }
-  .paywall-btn:active{transform:scale(.985)}
-  .paywall-err{min-height:17px;font-size:12.5px;color:var(--red)}
-  .paywall-note{margin-top:8px;font-size:11px;color:var(--faint);line-height:1.6}
-  @keyframes payShake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(3px)}30%,50%,70%{transform:translateX(-5px)}40%,60%{transform:translateX(5px)}}
-  .paywall-card.shake{animation:payShake .32s ease}
 </style>
 </head>
 <body>
@@ -424,33 +369,10 @@
   </div>
 </div>
 
-<div class="paywall" id="paywall" hidden>
-  <div class="paywall-card" id="paywallCard" role="dialog" aria-modal="true" aria-label="解锁继续使用">
-    <div class="paywall-badge">免费体验已结束</div>
-    <div class="paywall-title">解锁继续练习 · 100 小时</div>
-    <div class="paywall-sub">免费赠送的 <b>10 小时</b> 已经用完。微信扫码支付 <b>5 元</b>，即可继续使用 <b>100 小时</b>。</div>
-    <img class="paywall-qr" src="./assets/pay-qr.jpg" alt="付款码：支付 5 元解锁 100 小时">
-    <div class="paywall-price"><b>¥5</b> / 100 小时 · 付款码</div>
-    <div class="paywall-steps">
-      <b>①</b> 长按上方付款码保存，或用另一台手机扫一扫，支付 <b>5 元</b>；<br>
-      <b>②</b> 付款后把付款截图发给微信 <b>czp0070</b>；<br>
-      <b>③</b> 把收到的<b>解锁码</b>填在下面，即可继续练 100 小时。
-    </div>
-    <button class="paywall-wx" id="paywallCopyWx" type="button">复制微信号：czp0070</button>
-    <div class="paywall-unlock">
-      <input class="paywall-input" id="unlockInput" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="输入解锁码（如 A1B2-C3D4）">
-      <div class="paywall-err" id="unlockErr"></div>
-      <button class="paywall-btn" id="unlockBtn" type="button">解锁 100 小时</button>
-    </div>
-    <div class="paywall-note">解锁后立即生效，时长在本机累计；换手机或清除浏览器数据需要重新解锁。</div>
-  </div>
-</div>
-
 <div class="sheet-mask" id="sheetMask" hidden></div>
 <div class="sheet" id="sheet" hidden>
   <div class="grab"></div>
   <div class="sheet-title">快捷操作</div>
-  <div class="usage-line" id="usageLine">本机剩余可用时长：10 小时</div>
   <button class="sheet-item" id="btnReplay">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>
     <span>再听老师上一句</span>
@@ -1255,12 +1177,6 @@ async function callFreeCoach(messages){
 }
 
 async function callCoach(payload, opts){
-  if(usageExpired()){
-    showPaywall();
-    const e = new Error('免费时长已用完，付款解锁后继续');
-    e.__friendly = '免费时长已用完，扫码付款解锁后继续';
-    throw e;
-  }
   if(!state.convId) state.convId = newConvId();
   const messages = [
     { role:'system', content: SYSTEM_PROMPT },
@@ -1302,7 +1218,6 @@ function setBusy(on){
 
 async function startSession(){
   if(state.started || analyzing) return;
-  if(usageExpired()){ showPaywall(); setHint('免费时长已用完，扫码付款解锁后继续'); return; }
   unlockAudio();
   if(!state.convId) state.convId = newConvId();
   setBusy(true);
@@ -1349,7 +1264,6 @@ async function startSession(){
 
 async function handleSubmit(){
   if(analyzing) return;
-  if(usageExpired()){ showPaywall(); setHint('免费时长已用完，扫码付款解锁后继续'); return; }
   unlockAudio();
   if(!state.started){ startSession(); return; }
   if(listening) stopListening();
@@ -1449,7 +1363,6 @@ async function handleSubmit(){
 
 async function switchTopic(){
   if(analyzing) return;
-  if(usageExpired()){ showPaywall(); setHint('免费时长已用完，扫码付款解锁后继续'); return; }
   unlockAudio();
   if(!state.started){ startSession(); return; }
   if(listening) stopListening();
@@ -1686,164 +1599,6 @@ if(!SR){
     $('installTip').hidden = true;
     try{ localStorage.setItem('czp_m_tip_dismissed', '1'); }catch(e){}
   });
-})();
-
-/* ============ 使用时长与付费解锁 ============ */
-const USAGE_KEY = 'czp_usage_v1';
-const FREE_SEC = 10 * 3600;      /* 免费体验 10 小时 */
-const UNLOCK_SEC = 100 * 3600;   /* 付款解锁 100 小时 */
-const UNLOCK_SECRET = 'czp-dmz-english-2026';
-const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-let usage = null, usageLastTick = 0, paywallShown = false;
-
-function loadUsage(){
-  const now = Date.now();
-  let u = null;
-  try{ u = JSON.parse(localStorage.getItem(USAGE_KEY) || 'null'); }catch(e){}
-  if(!u || typeof u !== 'object'){
-    u = { quotaSec: FREE_SEC, usedSec: 0, firstAt: now, unlocks: 0 };
-  }
-  if(!(u.quotaSec > 0)) u.quotaSec = FREE_SEC;
-  if(!(u.usedSec >= 0)) u.usedSec = 0;
-  if(!(u.unlocks >= 0)) u.unlocks = 0;
-  return u;
-}
-function saveUsage(){
-  try{ localStorage.setItem(USAGE_KEY, JSON.stringify(usage)); }catch(e){}
-}
-function remainingSec(){ return Math.max(0, usage.quotaSec - usage.usedSec); }
-function usageExpired(){ return remainingSec() <= 0; }
-function fmtRemain(sec){
-  if(sec <= 0) return '0 分钟';
-  const mins = Math.ceil(sec / 60);
-  const h = Math.floor(mins / 60), m = mins % 60;
-  if(h >= 24){ const d = Math.floor(h / 24); return d + ' 天 ' + (h % 24) + ' 小时'; }
-  if(h > 0) return h + ' 小时' + (m > 0 ? ' ' + m + ' 分钟' : '');
-  return m + ' 分钟';
-}
-function updateUsageLine(){
-  const el = document.getElementById('usageLine');
-  if(!el || !usage) return;
-  const left = remainingSec();
-  el.textContent = left > 0
-    ? '本机剩余可用时长：' + fmtRemain(left) + (usage.unlocks ? '（已解锁 ' + usage.unlocks + ' 次）' : ' · 免费体验 10 小时')
-    : '免费体验已用完 · 扫码付 5 元解锁 100 小时';
-}
-
-/* 解锁码：每天一个（由 生成解锁码.py 生成），认可今天前后各 1 天 */
-function fnv1a64(str){
-  let h = 0xcbf29ce484222325n;
-  const bytes = new TextEncoder().encode(str);
-  for(let i = 0; i < bytes.length; i++){
-    h ^= BigInt(bytes[i]);
-    h = (h * 0x100000001b3n) & 0xffffffffffffffffn;
-  }
-  return h;
-}
-function dayKey(d){
-  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-}
-function codeForDay(day){
-  let x = fnv1a64(UNLOCK_SECRET + '|' + day);
-  let s = '';
-  for(let i = 0; i < 8; i++){ s += CODE_ALPHABET[Number(x % 32n)]; x /= 32n; }
-  return s.slice(0, 4) + '-' + s.slice(4);
-}
-function normCode(s){ return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
-function unlockCodeValid(input){
-  const got = normCode(input);
-  if(got.length !== 8) return false;
-  const now = new Date();
-  for(const off of [0, -1, 1]){
-    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + off);
-    if(normCode(codeForDay(dayKey(d))) === got) return true;
-  }
-  return false;
-}
-
-function showPaywall(){
-  if(paywallShown) return;
-  paywallShown = true;
-  try{ stopListening(); }catch(e){}
-  const pw = document.getElementById('paywall');
-  if(!pw) return;
-  pw.hidden = false;
-  const err = document.getElementById('unlockErr');
-  if(err) err.textContent = '';
-  updateUsageLine();
-}
-function hidePaywall(){
-  paywallShown = false;
-  const pw = document.getElementById('paywall');
-  if(pw) pw.hidden = true;
-  const inp = document.getElementById('unlockInput');
-  if(inp) inp.value = '';
-  const err = document.getElementById('unlockErr');
-  if(err) err.textContent = '';
-}
-function applyUnlock(){
-  usage.quotaSec += UNLOCK_SEC;
-  usage.unlocks = (usage.unlocks || 0) + 1;
-  saveUsage();
-  hidePaywall();
-  updateUsageLine();
-  idleStatus();
-  setHint('已解锁 100 小时，继续练吧！');
-}
-function tickUsage(){
-  if(!usage) return;
-  const now = Date.now();
-  if(document.visibilityState === 'visible' && !paywallShown && usageLastTick){
-    const d = Math.min((now - usageLastTick) / 1000, 8);
-    if(d > 0) usage.usedSec += d;
-  }
-  usageLastTick = now;
-  saveUsage();
-  updateUsageLine();
-  if(usageExpired() && !paywallShown){
-    showPaywall();
-    setHint('免费时长已用完，扫码付款解锁后继续');
-  }
-}
-(function initUsage(){
-  usage = loadUsage();
-  saveUsage();
-  usageLastTick = Date.now();
-  updateUsageLine();
-  const btn = document.getElementById('unlockBtn');
-  const inp = document.getElementById('unlockInput');
-  const err = document.getElementById('unlockErr');
-  const card = document.getElementById('paywallCard');
-  const tryUnlock = ()=>{
-    if(!inp) return;
-    const v = inp.value.trim();
-    if(!v){ if(err) err.textContent = '请输入解锁码'; return; }
-    if(unlockCodeValid(v)){ applyUnlock(); return; }
-    if(err) err.textContent = '解锁码不对或已过期，请核对后重试';
-    if(card){ card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
-    try{ inp.focus(); inp.select(); }catch(e){}
-  };
-  if(btn) btn.addEventListener('click', tryUnlock);
-  if(inp){
-    inp.addEventListener('keydown', (e)=>{ if(e.key === 'Enter'){ e.preventDefault(); tryUnlock(); } });
-    inp.addEventListener('input', ()=>{ if(err && err.textContent) err.textContent = ''; });
-  }
-  const copyBtn = document.getElementById('paywallCopyWx');
-  if(copyBtn){
-    copyBtn.addEventListener('click', ()=>{
-      const done = ()=>{ copyBtn.textContent = '微信号已复制：czp0070'; setTimeout(()=>{ copyBtn.textContent = '复制微信号：czp0070'; }, 1800); };
-      const legacy = ()=>{ try{ const ta = document.createElement('textarea'); ta.value = 'czp0070'; ta.style.cssText = 'position:fixed;left:-99px;top:0;opacity:0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }catch(e){} done(); };
-      if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText('czp0070').then(done).catch(legacy);
-      else legacy();
-    });
-  }
-  setInterval(tickUsage, 5000);
-  document.addEventListener('visibilitychange', ()=>{
-    if(document.visibilityState === 'hidden'){ tickUsage(); }
-    else { usageLastTick = Date.now(); }
-  });
-  window.addEventListener('pagehide', ()=>{ try{ saveUsage(); }catch(e){} });
-  if(usageExpired()){ showPaywall(); setHint('免费时长已用完，扫码付款解锁后继续'); }
 })();
 
 /* ============ 点击任意头像弹出名片 ============ */

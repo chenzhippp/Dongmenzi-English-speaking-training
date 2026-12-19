@@ -9,7 +9,7 @@
 - **英文朗读**：预生成磁性男声 + 在线语音合成 + 系统朗读多级兜底
 - **语音输入**：浏览器英文听写，识别完自动发送（支持 Safari / Chrome / Edge）
 - **对话记录**：保存在本机浏览器，可再听上句、慢速朗读、换话题、复制/导出
-- **免费时长 + 解锁**：本机免费体验 10 小时，用完扫码付费后用解锁码续 100 小时
+- **完全免费**：没有使用时长限制，也没有付款码、付费解锁，打开就能一直练
 - **PWA**：可添加到手机主屏幕，支持离线缓存页面
 
 ## 目录结构
@@ -23,7 +23,6 @@ llm_config.json             大模型配置（已内置智谱 Key，仓库里直
 llm_config.example.json     配置模板（备用）
 音频与图片资源              audio/ assets/ sdk/
 build_single.py             把页面打包成单文件离线版
-生成解锁码.py               按天生成付费解锁码
 使用说明.md                 详细使用与部署说明
 ```
 
@@ -75,7 +74,7 @@ python main.py          # 然后浏览器打开 http://127.0.0.1:3000
 1. 注册 / 登录 [Render](https://dashboard.render.com)（支持 GitHub 账号直接登录，免费方案不需要付费）。
 2. 打开 **New → Blueprint**，选择本仓库 `chenzhippp/Dongmenzi-English-speaking-training`。
 3. Render 会读到根目录的 `render.yaml`：免费计划、新加坡节点、`pip install -r requirements.txt`、`python main.py`、健康检查 `/api/health`。
-4. 在环境变量里填 `ZHIPU_API_KEY`（智谱开放平台免费 Key，只在 Render 控制台保存，不写进仓库）→ **Apply**。
+4. 环境变量 `ZHIPU_API_KEY` 可以不填（程序会读取仓库自带的 `llm_config.json`）；想单独指定时再填（优先于配置文件）→ **Apply**。
 5. 构建完成后得到 `https://<服务名>.onrender.com` 的地址，手机直接打开即可；`render.yaml` 里的服务名为 `dongmenzi-english`（若被占用 Render 会自动加后缀，以控制台显示为准）。
 6. 之后每次 `git push` 到 `main`，Render 自动构建上线；GitHub 仓库的 **Actions** 页还会跑 CI（Python/JS 语法检查 + 启动服务冒烟测试）。
 
@@ -99,4 +98,4 @@ python main.py          # 然后浏览器打开 http://127.0.0.1:3000
 ## 说明
 
 - 语音识别依赖浏览器 `SpeechRecognition`：Safari / Chrome / Edge 可用；微信内置浏览器不支持，请点右上角「··· → 在浏览器打开」或直接打字。
-- 付费解锁码按天生成，运行 `python 生成解锁码.py` 获取当天码。
+- 完全免费：没有使用时长限制，没有付款码和付费解锁。
