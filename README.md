@@ -65,7 +65,7 @@ python main.py
 **其他部署方式**
 
 - 任意支持 Python HTTP 服务、注入 `PORT` 环境变量的平台（云服务器、Railway、Koyeb、Docker 等）均可：`pip install -r requirements.txt` 后 `python main.py`。
-- 对话密钥可用环境变量注入而不用配置文件：`ZHIPU_API_KEY=...`（智谱），或 `LLM_BASE_URL` + `LLM_API_KEY` + `LLM_MODEL`（任意 OpenAI 兼容接口）。
+- 对话密钥可用环境变量注入而不用配置文件：`ZHIPU_API_KEY=...`（智谱），或 `LLM_BASE_URL` + `LLM_API_KEY` + `LLM_MODEL`（任意 OpenAI 兼容接口）；`LLM_THINKING=true` 可打开更深入但更慢的批改。
 - 本地运行：复制 `llm_config.example.json` 为 `llm_config.json` 并填入 Key 即可，无需环境变量。
 
 ## 安全说明

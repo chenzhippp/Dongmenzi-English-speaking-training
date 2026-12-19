@@ -17,6 +17,6 @@ services:
       # 智谱开放平台免费 Key（open.bigmodel.cn）；不写进仓库，在 Render 控制台填写
       - key: ZHIPU_API_KEY
         sync: false
-      # 可选：想要更深入的批改但回复稍慢，可设为 true
-      # - key: THINKING
-      #   value: "false"
+      # 可选：想要更深入的批改但回复稍慢（约 13 秒），取消注释设为 true
+      # - key: LLM_THINKING
+      #   value: "true"

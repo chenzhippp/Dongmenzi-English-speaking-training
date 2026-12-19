@@ -79,8 +79,9 @@ def llm_providers():
     def add_zhipu(key, model=None):
         models = [model] if model else list(ZHIPU_MODELS)
         # GLM-4.7-Flash 默认会先「思考」再回答（实测 13 秒左右）；口语陪聊要快，默认关掉思考（约 3 秒）。
-        # 想要更深入的批改，可在 llm_config.json 里写 "thinking": true。
-        extra = {} if cfg.get("thinking") is True else {"thinking": {"type": "disabled"}}
+        # 想要更深入的批改：配置文件写 "thinking": true，或环境变量 LLM_THINKING=true。
+        thinking = cfg.get("thinking") is True or os.environ.get("LLM_THINKING", "").strip().lower() in ("1", "true", "yes")
+        extra = {} if thinking else {"thinking": {"type": "disabled"}}
         out.append({"name": "zhipu", "url": ZHIPU_URL, "key": key, "models": models, "extra": extra})
 
     def add_openai(name, base_url, key, model, extra=None):
