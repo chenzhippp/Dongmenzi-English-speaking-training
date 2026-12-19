@@ -1,4 +1,4 @@
-const CACHE = 'czp-mobile-v17';
+const CACHE = 'czp-mobile-v18';
 const ASSETS = [
   './',
   './index.html',

@@ -238,8 +238,9 @@ ${l.stack}`)}else c=o?.stack??"";let f=this.url.toString().length;return o?.name
   @keyframes pulse{0%{transform:scale(.92);opacity:.9}100%{transform:scale(1.38);opacity:0}}
   #answer{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--text);font-size:16px;line-height:1.4;padding:9px 4px;font-family:inherit}
   #answer::placeholder{color:var(--faint);font-size:14.5px}
-  .send{flex:none;height:44px;padding:0 17px;border-radius:999px;border:1px solid var(--gold-line);background:var(--gold-soft);color:#f2d9ac;font-size:14px;letter-spacing:.03em;transition:.15s}
-  .send:active{background:rgba(226,171,95,.26);transform:scale(.96)}
+  .send{flex:none;height:44px;min-width:64px;padding:0 18px;border-radius:999px;border:0;background:linear-gradient(135deg,#e6b062,#c98f43);color:#1b140a;font-size:15px;font-weight:700;letter-spacing:.08em;transition:.15s;box-shadow:0 6px 16px -8px rgba(230,176,98,.8)}
+  .send:active{transform:scale(.96);filter:brightness(.94)}
+  .send:disabled{background:var(--gold-soft);color:#f2d9ac;box-shadow:none;font-weight:400}
   .send:disabled,.mic:disabled{opacity:.45}
 
   /* ---------- 添加到主屏幕提示 ---------- */
@@ -353,7 +354,7 @@ ${l.stack}`)}else c=o?.stack??"";let f=this.url.toString().length;return o?.name
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
         </button>
         <input id="answer" type="text" placeholder="用英文回答…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
-        <button class="send" id="btnSend">Send</button>
+        <button class="send" id="btnSend" aria-label="发送给老师">发送</button>
       </div>
     </div>
   </footer>
@@ -937,6 +938,7 @@ function testVoice(){
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
 const IS_WECHAT = /MicroMessenger/i.test(navigator.userAgent || '');
 let recog = null, listening = false, finalText = '', recErr = false, cancelByUser = false;
+let baseText = '', discardRecog = false;  /* baseText: 开始听话前输入框里已有的文字；discardRecog: 点发送时丢弃正在进行的识别 */
 
 /* 浏览器不给用话筒时，明确告诉用户"为什么"和"怎么办"，不再只留一句小字 */
 function srUnavailableTip(){
@@ -963,9 +965,10 @@ function startListening(){
   stopSpeak();
   let r;
   try{ r = new SR(); }catch(e){ voiceProblem('语音识别启动失败，请直接打字回答。', '语音识别启动失败，请直接打字。'); return; }
-  recog = r; finalText = ''; recErr = false; cancelByUser = false;
+  recog = r; finalText = ''; recErr = false; cancelByUser = false; discardRecog = false;
+  baseText = input.value.replace(/\s+/g, ' ').trim();
   r.lang = 'en-US';
-  r.continuous = false;
+  r.continuous = true;   /* 中间停顿也不结束，等用户点麦克风停止或点发送 */
   r.interimResults = true;
   r.maxAlternatives = 1;
 
@@ -973,7 +976,7 @@ function startListening(){
     listening = true; recErr = false;
     btnMic.classList.add('on');
     setStatus('正在听你说…', 'listening');
-    setHint('正在听… 说完停一下会自动发送（再点一下麦克风可取消）', 'live');
+    setHint('正在听… 说完点一下麦克风停止，确认文字后点右侧「发送」', 'live');
   };
   r.onresult = (ev)=>{
     let interim = '';
@@ -982,7 +985,7 @@ function startListening(){
       if(res.isFinal) finalText += res[0].transcript;
       else interim += res[0].transcript;
     }
-    const v = (finalText + interim).replace(/\s+/g, ' ').trim();
+    const v = ((baseText ? baseText + ' ' : '') + finalText + interim).replace(/\s+/g, ' ').trim();
     if(v) input.value = v;
     if(interim.trim()) setHint('“' + interim.trim() + '”', 'live');
   };
@@ -1004,7 +1007,7 @@ function startListening(){
       voiceProblem('这个浏览器不支持英语语音识别，请直接打字，或换 Chrome / Edge / Safari。',
         '当前浏览器不支持英语语音识别，换 Chrome / Edge / Safari，或者直接打字。');
     } else if(e === 'aborted'){
-      setHint('已取消语音输入，可以打字，或再点麦克风。');
+      if(!discardRecog) setHint('已取消语音输入，可以打字，或再点麦克风。');
     } else {
       voiceProblem('语音识别不可用（' + (e || 'unknown') + '），直接打字回答就行。',
         '语音识别不可用（' + (e || 'unknown') + '），请直接打字回答。');
@@ -1017,22 +1020,19 @@ function startListening(){
     cancelByUser = false;
     listening = false;
     btnMic.classList.remove('on');
+    if(discardRecog){ discardRecog = false; return; }  /* 点发送时被停止的识别：不写回输入框、不提示 */
     if(!recErr){
-      const got = (finalText || input.value || '').replace(/\s+/g, ' ').trim();
+      const said = finalText.replace(/\s+/g, ' ').trim();
+      const got = ((baseText ? baseText + ' ' : '') + said).replace(/\s+/g, ' ').trim();
       if(got){
-        /* 手动取消时别覆盖用户已经新打的内容；正常识别结束就写回输入框 */
-        if(!cancelled || !input.value.trim()) input.value = got;
+        /* 不再自动发送：识别结果只放进输入框，等用户确认后点「发送」 */
         if(cancelled){
-          setHint('已停止语音，识别到的内容留在输入框，可以改完再点 Send。');
+          /* 手动停止：保留较完整的一份（含识别中的临时结果），不覆盖用户新打的内容 */
+          if(got.length >= input.value.replace(/\s+/g, ' ').trim().length) input.value = got;
+          setHint('语音已停止，内容在输入框里，确认后点右侧「发送」。', 'live');
         } else {
-          /* 说完自动发送，不用再手动点 Send；识别文字以回答气泡出现在对话里 */
-          setHint('识别好了，正在发给老师…', 'live');
-          const toSend = got;
-          setTimeout(()=>{
-            if(analyzing || listening) return;
-            if(input.value.trim() !== toSend) return; /* 期间用户改过或清空了输入框，就不自动发 */
-            handleSubmit();
-          }, 280);
+          input.value = got;
+          setHint('识别完成，确认后点右侧「发送」发给老师。', 'live');
         }
       } else if(wasOn && !input.value.trim()){
         voiceProblem('没听清，靠近手机再说一次，或者直接打字。', '没听清：靠近麦克风再说一次，或者直接打字。');
@@ -1269,7 +1269,7 @@ async function handleSubmit(){
   if(analyzing) return;
   unlockAudio();
   if(!state.started){ startSession(); return; }
-  if(listening) stopListening();
+  if(listening){ discardRecog = true; stopListening(); }
   const raw = input.value.trim();
   if(!raw) return;
 
@@ -1301,7 +1301,7 @@ async function handleSubmit(){
     setBusy(false);
     const msg = friendlyError(e);
     setHint(msg, 'warn');
-    addItem({ kind:'coach', text: '⚠️ ' + msg + '（再点一次 Send 重试）', plain:true });
+    addItem({ kind:'coach', text: '⚠️ ' + msg + '（再点一次发送重试）', plain:true });
     setStatus('等你开口…', 'listening');
     return;
   }
@@ -1320,8 +1320,8 @@ async function handleSubmit(){
       speak(plain);
       return;
     } else {
-      addItem({ kind:'coach', text: '⚠️ 老师这次没回上话，再点一次 Send 试试', plain:true });
-      setHint('再点一次 Send 重试');
+      addItem({ kind:'coach', text: '⚠️ 老师这次没回上话，再点一次发送试试', plain:true });
+      setHint('再点一次发送重试');
     }
     setBusy(false);
     idleStatus('listening');
