@@ -1,6 +1,3 @@
-# 含 API Key，切勿提交
-llm_config.json
-
 # Python
 __pycache__/
 *.py[cod]
