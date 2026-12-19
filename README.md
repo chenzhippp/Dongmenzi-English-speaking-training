@@ -56,6 +56,20 @@ python main.py          # 然后浏览器打开 http://127.0.0.1:3000
 | 双击 `启动.bat` 提示没检测到 Python | 电脑没装 Python 或没加 PATH | 安装 Python 3 并勾选 Add python.exe to PATH，重开窗口再双击 |
 | “模型没回话 / 还没配置 Key” | `llm_config.json` 丢失或被改坏 | 确认解压目录里有 `llm_config.json`；或从仓库重新下载 |
 
+## 打包成 Windows 桌面软件（可选）
+
+除了双击 `启动.bat`，也可以把它打包成一个独立 exe：无需装 Python、没有黑窗口、双击图标直接打开软件窗口。
+
+```bash
+pip install pyinstaller
+python build_desktop.py
+# 产物：dist/東門子英语角.exe（约 12 MB，单文件，内置页面、音频、依赖与 Key）
+```
+
+- 桌面版启动后只在 `127.0.0.1` 随机端口开一个本地服务，并用 Edge / Chrome 的应用窗口（无地址栏）显示页面；
+- 关闭窗口会自动停掉服务，不留后台；首次使用会弹窗询问麦克风权限，语音输入需要保持联网（朗读与大模型都是在线接口）；
+- 未签名 exe 首次运行 Windows 可能提示「已保护你的电脑」，点「更多信息 → 仍要运行」即可。
+
 ## 配置免费大模型
 
 线上/本地对话默认走 `server.py` 的 `/api/chat`，转发到免费大模型：

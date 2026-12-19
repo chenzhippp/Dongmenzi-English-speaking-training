@@ -10,3 +10,8 @@ _check_tmp.js
 .DS_Store
 Thumbs.db
 *.log
+
+# Windows 桌面版打包产物
+dist/
+build_desktop/
+*.spec
