@@ -56,6 +56,16 @@ python main.py          # 然后浏览器打开 http://127.0.0.1:3000
 | 双击 `启动.bat` 提示没检测到 Python | 电脑没装 Python 或没加 PATH | 安装 Python 3 并勾选 Add python.exe to PATH，重开窗口再双击 |
 | “模型没回话 / 还没配置 Key” | `llm_config.json` 丢失或被改坏 | 确认解压目录里有 `llm_config.json`；或从仓库重新下载 |
 
+## 下载 Windows 桌面版（推荐，不用装任何东西）
+
+到 Releases 页面直接下载 exe，双击就能用：
+
+**https://github.com/chenzhippp/Dongmenzi-English-speaking-training/releases/latest**
+
+- 文件：`Dongmenzi-English-v1.0.0-win64.exe`（就是 東門子英语角.exe，约 12 MB 单文件，内置页面、音频、依赖和免费 Key）
+- 双击运行；首次若提示「已保护你的电脑」点 **更多信息 → 仍要运行**；首次用麦克风时点 **允许**
+- 需要 Windows 10 / 11（用系统自带的 Edge 或已安装的 Chrome 显示窗口），对话与朗读需要联网
+
 ## 打包成 Windows 桌面软件（可选）
 
 除了双击 `启动.bat`，也可以把它打包成一个独立 exe：无需装 Python、没有黑窗口、双击图标直接打开软件窗口。
