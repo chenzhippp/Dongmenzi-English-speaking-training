@@ -1216,11 +1216,16 @@ function normalizeCoach(raw){
 
 function freeAiMessage(e){
   const code = (e && e.code) || '';
-  if(code === 'timeout' || (e && e.name === 'AbortError')) return '免费模型想得有点久，超时了，再发一次试试';
+  if(code === 'no_key') return '这个服务还没配置大模型 Key：把 llm_config.example.json 复制成 llm_config.json 填入智谱免费 Key（或设环境变量 ZHIPU_API_KEY），重启后再试';
+  if(code === 'timeout' || (e && e.name === 'AbortError')) return '模型想得有点久，超时了，再发一次试试';
   if(code === 'rate_limit') return '免费模型这会儿有点忙（限流），等半分钟左右再发一次';
-  if(code === 'auth' || code === 'bad_model') return '免费模型的 Key 没配好或者模型没开通，请检查服务端配置';
-  if(code === 'network' || /failed to fetch|network|load failed/i.test(String((e && e.message) || ''))) return '网络好像断开了，检查一下网络再发一次';
-  return '免费模型暂时没回话，稍等几秒再发一次';
+  if(code === 'auth' || code === 'bad_model') return '大模型 Key 无效或者模型没开通，请检查服务端配置';
+  if(code === 'network' || /failed to fetch|network|load failed/i.test(String((e && e.message) || ''))){
+    if(typeof location !== 'undefined' && location.protocol === 'file:') return '页面是直接双击打开的（没有对话服务）：先在项目目录运行 python main.py，再打开 http://127.0.0.1:3000';
+    if(typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return '连不上本地服务：请确认 python main.py 还在运行，再发一次';
+    return '网络好像断开了，检查一下网络再发一次';
+  }
+  return '模型暂时没回话，稍等几秒再发一次';
 }
 
 async function callFreeCoach(messages){
@@ -1314,7 +1319,8 @@ async function startSession(){
     setBusy(false);
     renderAll();
     idleStatus();
-    setHint(friendlyError(e));
+    const emsg = friendlyError(e);
+    voiceProblem(emsg, emsg);
     return;
   }
   typing.remove();
@@ -1377,6 +1383,7 @@ async function handleSubmit(){
     typing.remove();
     setBusy(false);
     const msg = friendlyError(e);
+    setHint(msg, 'warn');
     addItem({ kind:'coach', text: '⚠️ ' + msg + '（再点一次 Send 重试）', plain:true });
     setStatus('等你开口…', 'listening');
     return;
@@ -1466,7 +1473,7 @@ async function switchTopic(){
     }
   }catch(e){
     typing.remove();
-    setHint(friendlyError(e));
+    setHint(friendlyError(e), 'warn');
   }
   setBusy(false);
   setStatus('等你开口…', 'listening');
@@ -1890,6 +1897,12 @@ if(cloudProblem && !FREE_CHAT_URL){
   idleStatus();
 } else {
   setStatus('在线 · 等你开口', 'idle');
+}
+/* 直接双击 index.html（file://）打开时没有服务端，给出明确指引，避免误以为“没网络” */
+if(location.protocol === 'file:' && FREE_CHAT_URL){
+  setHint('你是直接双击打开的网页，没有对话服务：请在项目目录运行 python main.py，再打开 http://127.0.0.1:3000', 'warn');
+  setStatus('未连接本地服务', 'idle');
+  toast('请先运行 python main.py，再用浏览器打开 http://127.0.0.1:3000', 7000);
 }
 
 /* PWA Service Worker（仅 https/localhost） */

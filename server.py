@@ -109,8 +109,9 @@ def llm_providers():
     if os.environ.get("ZHIPU_API_KEY", "").strip() and not any(p["name"] == "zhipu" for p in out):
         add_zhipu(os.environ["ZHIPU_API_KEY"].strip(), model)
 
-    # 4) 兜底：免 Key 公共接口（配置文件可写 "keyless": false 关掉）
-    if cfg.get("keyless", True) is not False:
+    # 4) 兜底：免 Key 公共接口（默认不启用！实测很慢且常限流；配置写 "keyless": true 或环境变量 LLM_KEYLESS=true 才加）
+    keyless_on = cfg.get("keyless") is True or os.environ.get("LLM_KEYLESS", "").strip().lower() in ("1", "true", "yes")
+    if keyless_on:
         out.append({"name": "pollinations", "url": POLLINATIONS_URL, "key": "",
                     "models": [POLLINATIONS_MODEL]})
     return out
@@ -142,7 +143,7 @@ def chat_completion(messages, temperature=0.7):
     """依次尝试免费通道；成功返回 {ok,content,provider,model}，全失败抛 RuntimeError(code, msg)。"""
     providers = llm_providers()
     if not providers:
-        raise _LLMError("no_provider", "没有可用的大模型通道")
+        raise _LLMError("no_key", "还没配置大模型 Key：把 llm_config.example.json 复制为 llm_config.json 并填入智谱免费 Key，或设置环境变量 ZHIPU_API_KEY")
     last = None
     for p in providers:
         for model in p["models"]:
@@ -313,7 +314,8 @@ class Handler(SimpleHTTPRequestHandler):
             result = chat_completion(clean, temperature)
             return self._json(200, result)
         except _LLMError as e:
-            code = 429 if e.code == "rate_limit" else (503 if e.code in ("no_provider", "network", "upstream", "empty_reply") else 502)
+            code = 429 if e.code == "rate_limit" else (
+                503 if e.code in ("no_key", "no_provider", "network", "upstream", "empty_reply") else 502)
             return self._json(code, {"ok": False, "code": e.code, "error": e.message})
         except Exception as e:
             self.log_message("chat error: %s", str(e)[:160])
@@ -366,6 +368,7 @@ class Handler(SimpleHTTPRequestHandler):
             for p in llm_providers():
                 providers.append({"name": p["name"], "models": p["models"], "has_key": bool(p.get("key"))})
             return self._json(200, {"ok": True, "voice": VOICE, "pitch": PITCH, "rate": RATE, "cache": n,
+                                    "has_llm_key": any(p["has_key"] for p in providers),
                                     "llm": providers})
         if self._is_hidden_path(u.path):
             return self._json(403, {"error": "forbidden"})
@@ -380,6 +383,10 @@ def main():
     ThreadingHTTPServer.allow_reuse_address = True
     httpd = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
     sys.stdout.write("czp-mobile server on 0.0.0.0:%d voice=%s pitch=%s rate=%s\n" % (PORT, VOICE, PITCH, RATE))
+    if not any(p.get("key") for p in llm_providers()):
+        sys.stdout.write("[czp] 提示：还没配置大模型 Key，AI 对话不可用。\n"
+                         "[czp] 请把 llm_config.example.json 复制为 llm_config.json 并填入智谱免费 Key（open.bigmodel.cn），\n"
+                         "[czp] 或设置环境变量 ZHIPU_API_KEY，然后重启服务。\n")
     sys.stdout.flush()
     httpd.serve_forever()
 

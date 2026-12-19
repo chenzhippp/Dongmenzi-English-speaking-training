@@ -1,5 +1,5 @@
 {
-  "_说明": "复制本文件为 llm_config.json 并填上自己的免费 API Key（智谱 GLM-Flash 永久免费）。也可以改成 OpenAI 兼容接口：{\"provider\":\"openai\",\"base_url\":\"https://.../v1\",\"api_key\":\"...\",\"model\":\"...\"}。\"keyless\": false 可关掉 Pollinations 免 Key 兜底。",
+  "_说明": "复制本文件为 llm_config.json 并填上自己的免费 API Key（智谱 GLM-Flash 永久免费）。也可以改成 OpenAI 兼容接口：{\"provider\":\"openai\",\"base_url\":\"https://.../v1\",\"api_key\":\"...\",\"model\":\"...\"}。可选：\"keyless\": true 才启用免 Key 的 Pollinations 公共兜底（默认不启用，很慢且常限流）；\"thinking\": true 开启更深入但更慢的批改。",
   "provider": "zhipu",
   "api_key": "在这里填智谱开放平台的免费 API Key",
   "model": "glm-4.7-flash"
