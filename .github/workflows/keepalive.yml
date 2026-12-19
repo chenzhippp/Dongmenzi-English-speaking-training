@@ -1,0 +1,24 @@
+name: Keep Render awake
+
+# Render 免费实例 15 分钟无请求会休眠（下次打开要等约 30~60 秒冷启动）。
+# 在 GitHub 仓库 Settings → Secrets and variables → Actions → Variables 新建变量
+# APP_URL（例如 https://dongmenzi-english.onrender.com），本定时任务就会每 10 分钟
+# 唤醒一次，让页面保持随时可开。不想用可以不设变量（任务会自动跳过）。
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping /api/health
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          if [ -z "$APP_URL" ]; then echo "未设置仓库变量 APP_URL，跳过"; exit 0; fi
+          URL="${APP_URL%/}/api/health"
+          echo "ping $URL"
+          curl -sS -m 100 "$URL" | head -c 300; echo

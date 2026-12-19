@@ -1,0 +1,22 @@
+# Render Blueprint：免费 Web Service（Python），连接 GitHub 仓库后自动部署
+# 用法：Render 控制台 → New → Blueprint → 选择本仓库 → 填入 ZHIPU_API_KEY → Apply
+# 之后每次 push 到 main 分支，Render 会自动重新构建并上线。
+services:
+  - type: web
+    name: dongmenzi-english
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: python main.py
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      # 智谱开放平台免费 Key（open.bigmodel.cn）；不写进仓库，在 Render 控制台填写
+      - key: ZHIPU_API_KEY
+        sync: false
+      # 可选：想要更深入的批改但回复稍慢，可设为 true
+      # - key: THINKING
+      #   value: "false"

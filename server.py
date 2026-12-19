@@ -27,7 +27,7 @@ import time
 import urllib.error
 import urllib.request
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 import edge_tts
 
@@ -47,6 +47,10 @@ MAX_TEXT = 600
 # 密钥文件（都不对外提供访问）：优先 llm_config.json，其次 .llm_config.json
 LLM_CONFIG_FILES = [os.path.join(ROOT, "llm_config.json"), os.path.join(ROOT, ".llm_config.json")]
 LLM_PRIVATE_FILES = {"llm_config.json", "llm_config.example.json", ".llm_config.json"}
+# 静态资源白名单（见 Handler._is_hidden_path）：其余文件一律不通过网页对外提供
+PUBLIC_FILES = {"index.html", "sw.js", "manifest.webmanifest", "favicon.ico"}
+PUBLIC_DIRS = {"assets", "audio", "sdk"}
+PUBLIC_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".svg", ".ico", ".mp3", ".wav", ".ogg", ".m4a", ".css", ".js", ".json"}
 LLM_CHAT_TIMEOUT = int(os.environ.get("LLM_TIMEOUT", "75"))
 LLM_MAX_BODY = 200 * 1024
 ZHIPU_URL = "https://open.bigmodel.cn/api/paas/v4/chat/completions"
@@ -252,12 +256,25 @@ class Handler(SimpleHTTPRequestHandler):
 
     @staticmethod
     def _is_hidden_path(path):
-        """不对外提供密钥配置文件和以点开头的文件（如 llm_config.json 里的 API Key）。"""
-        p = (path or "").split("?")[0]
-        segs = [s for s in p.split("/") if s]
-        if any(s.startswith(".") for s in segs):
+        """静态文件白名单：只对外提供页面和静态资源。
+
+        源码/脚本/文档/配置（如 server.py、生成解锁码.py、README.md、llm_config.json）、
+        以点开头的文件以及目录列表一律 403，防止别人从网页直接下载解锁码算法或密钥。
+        """
+        p = unquote((path or "").split("?")[0]).split("#")[0]
+        if "\x00" in p or "\\" in p:
             return True
-        return bool(segs) and segs[-1] in LLM_PRIVATE_FILES
+        segs = [s for s in p.split("/") if s]
+        if not segs:
+            return False  # 根路径 → index.html
+        if any(s.startswith(".") or s == ".." for s in segs):
+            return True
+        if len(segs) == 1:
+            return segs[0] not in PUBLIC_FILES
+        if segs[0] in PUBLIC_DIRS:
+            ext = os.path.splitext(segs[-1])[1].lower()
+            return ext not in PUBLIC_EXTS
+        return True
 
     def do_HEAD(self):
         if self._is_hidden_path(self.path):
